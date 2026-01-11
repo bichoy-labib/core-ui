@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 
 export interface ButtonType {
   text: string;
+
   // Global Attributes
   id?: string;
   title?: string;
@@ -28,6 +29,21 @@ export interface ButtonType {
   iconPosition?: "left" | "right";
   style?: React.CSSProperties;
   size?: "xs" | "sm" | "md" | "lg" | "xl";
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "destructive";
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "destructive" | "custom";
   fullWidth?: boolean;
+
+  // Custom Styling
+  magic?: {
+    color?: string;
+    textColor?: string;
+    size?: {
+      height?: string;
+      padding?: string;
+      fontSize?: string;
+    };
+
+    // Animations
+    animation?: "none" | "pulse" | "bounce" | "spin" | "ping" | "wiggle" | "shake";
+    styles?: React.CSSProperties;
+  };
 }

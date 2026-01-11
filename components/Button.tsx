@@ -3,6 +3,7 @@
 import { forwardRef } from "react";
 import LoadingSpinner from "./utils/LoadingSpinner";
 import { ButtonType } from "./types/ButtonType";
+import styles from "./Button.module.css";
 
 const Button = forwardRef<HTMLButtonElement, ButtonType>(
   (
@@ -28,6 +29,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonType>(
       icon,
       iconPosition = "left",
       fullWidth = false,
+      magic,
     },
     ref
   ) => {
@@ -44,7 +46,43 @@ const Button = forwardRef<HTMLButtonElement, ButtonType>(
       ghost: "text-gray-700 hover:bg-gray-100 focus-visible:ring-gray-500",
       destructive:
         "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500",
+      custom: "",
     };
+
+    const animationStyles = {
+      none: "",
+      pulse: "animate-pulse",
+      bounce: "animate-bounce",
+      spin: "animate-spin",
+      ping: "animate-ping",
+      wiggle: styles["animate-wiggle"],
+      shake: styles["animate-shake"],
+    };
+
+    const buildCustomStyles = (): React.CSSProperties => {
+      const styles: React.CSSProperties = {};
+
+      if (magic?.color) {
+        styles.backgroundColor = magic.color;
+        styles.borderColor = magic.color;
+      }
+
+      if (magic?.textColor) {
+        styles.color = magic.textColor;
+      }
+
+      if (magic?.size) {
+        if (magic.size.height) styles.height = magic.size.height;
+        if (magic.size.padding) styles.padding = magic.size.padding;
+        if (magic.size.fontSize) styles.fontSize = magic.size.fontSize;
+      }
+
+      return { ...styles, ...magic?.styles };
+    };
+
+    const finalStyles = variant === "custom" ?
+      { ...style, ...buildCustomStyles() } :
+      { ...style, ...magic?.styles };
 
     const sizeStyles = {
       xs: "h-7 px-2 text-xs",
@@ -54,13 +92,14 @@ const Button = forwardRef<HTMLButtonElement, ButtonType>(
       xl: "h-11 px-8 text-base",
     };
 
-    const combinedClassName = [
+    const classes = [
       baseStyles,
       variantStyles[variant],
-      sizeStyles[size],
-      fullWidth && "w-full",
-      className,
-    ].join(" ");
+      variant !== "custom" ? sizeStyles[size] : "",
+      animationStyles[magic?.animation || "none"],
+      fullWidth ? "w-full" : "",
+      className || ""
+    ].join(" ").trim();
 
     return (
       <button
@@ -77,8 +116,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonType>(
         onClick={onClick}
         disabled={disabled || loading}
         autoFocus={autoFocus}
-        style={style}
-        className={combinedClassName}
+        style={finalStyles}
+        className={classes}
       >
         {loading && <LoadingSpinner />}
         {!loading && icon && iconPosition === "left" && icon}
